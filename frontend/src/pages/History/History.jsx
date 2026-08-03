@@ -1,0 +1,172 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import DashboardLayout from "../../components/layout/DashboardLayout";
+import { Search, Eye } from "lucide-react";
+import api from "../../services/apiService";
+
+function History() {
+  const navigate = useNavigate();
+
+  const [search, setSearch] = useState("");
+  const [scans, setScans] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchHistory();
+  }, []);
+
+  const fetchHistory = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await api.get("/predict/", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setScans(response.data);
+    } catch (error) {
+      console.error("Error fetching history:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = scans.filter((scan) =>
+    scan.image_name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-8">
+
+        {/* Heading */}
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800 dark:text-white">
+  Scan History
+</h1>
+
+          <p className="text-slate-500 dark:text-slate-300 mt-2">
+  View all your previous AI scan reports.
+</p>
+        </div>
+
+        {/* Search */}
+        <div className="relative max-w-md">
+          <Search
+            size={18}
+            className="absolute left-4 top-4 text-slate-400"
+          />
+
+          <input
+            type="text"
+            placeholder="Search by image name..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-xl border border-slate-300 py-3 pl-11 pr-4 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+        </div>
+
+        {/* Table */}
+        <div className="overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow border border-slate-200 dark:border-slate-700">
+
+          {loading ? (
+            <div className="p-10 text-center text-slate-500">
+              Loading history...
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="p-10 text-center text-slate-500">
+              No scan history found.
+            </div>
+          ) : (
+            <table className="w-full">
+
+              <thead className="bg-slate-100 dark:bg-slate-800">
+                <tr className="text-left">
+                  <th className="p-4">X-Ray</th>
+                  <th className="p-4">Image Name</th>
+                  <th className="p-4">Prediction</th>
+                  <th className="p-4">Confidence</th>
+                  <th className="p-4">Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                {filtered.map((scan) => (
+
+                  <tr
+  key={scan.id}
+  className="border-t border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+>
+
+                    <td className="p-4">
+  <img
+    src={`http://127.0.0.1:8000/uploads/${scan.image_name}`}
+    alt={scan.image_name}
+    className="h-16 w-16 rounded-lg object-cover border"
+    onError={(e) => {
+      e.currentTarget.src = "/images/default-xray.png";
+    }}
+  />
+</td>
+
+                    <td className="p-4 font-medium text-slate-800 dark:text-white">
+                      {scan.image_name}
+                    </td>
+
+                    <td className="p-4">
+
+                      <span
+                        className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                          scan.prediction === "NORMAL"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-700"
+                        }`}
+                      >
+                        {scan.prediction}
+                      </span>
+
+                    </td>
+
+                    <td className="p-4">
+                      {Number(scan.confidence).toFixed(2)}%
+                    </td>
+
+                    <td className="p-4 text-slate-700 dark:text-slate-300">
+
+                      <button
+                        onClick={() =>
+                          navigate("/result", {
+                            state: {
+                              prediction: scan.prediction,
+                              confidence: scan.confidence,
+                              filename: scan.image_name,
+                            },
+                          })
+                        }
+                        className="rounded-lg bg-cyan-600 p-2 text-white hover:bg-cyan-700 transition"
+                      >
+                        <Eye size={18} />
+                      </button>
+
+                    </td>
+
+                  </tr>
+
+                ))}
+
+              </tbody>
+
+            </table>
+          )}
+
+        </div>
+
+      </div>
+    </DashboardLayout>
+  );
+}
+
+export default History;

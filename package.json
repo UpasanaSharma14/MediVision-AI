@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "framer-motion": "^12.42.2",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
+    "lucide-react": "^1.26.0",
+    "react-circular-progressbar": "^2.2.0",
+    "react-router-dom": "^7.18.1"
+  }
+}
