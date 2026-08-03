@@ -4,42 +4,46 @@ from torchvision import models, transforms
 from PIL import Image
 from pathlib import Path
 
-# -----------------------------
-# Model Path
-# -----------------------------
+torch.set_grad_enabled(False)
+
 BASE_DIR = Path(__file__).resolve().parents[3]
 MODEL_PATH = BASE_DIR / "ml" / "pneumonia_model.pth"
 
-# -----------------------------
-# Class Names
-# -----------------------------
 CLASS_NAMES = [
     "NORMAL",
     "PNEUMONIA"
 ]
 
-# -----------------------------
-# Load Model
-# -----------------------------
-model = models.resnet50(weights=None)
+model = None
 
-model.fc = nn.Linear(
-    model.fc.in_features,
-    2
-)
 
-model.load_state_dict(
-    torch.load(
-        MODEL_PATH,
-        map_location=torch.device("cpu")
-    )
-)
+def get_model():
+    global model
 
-model.eval()
+    if model is None:
+        print("Loading AI Model...")
 
-# -----------------------------
-# Image Transform
-# -----------------------------
+        model = models.resnet50(weights=None)
+
+        model.fc = nn.Linear(
+            model.fc.in_features,
+            2
+        )
+
+        state = torch.load(
+            MODEL_PATH,
+            map_location="cpu"
+        )
+
+        model.load_state_dict(state)
+
+        del state
+
+        model.eval()
+
+    return model
+
+
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
@@ -51,6 +55,8 @@ transform = transforms.Compose([
 
 
 def predict_image(image_path):
+
+    model = get_model()
 
     image = Image.open(image_path).convert("RGB")
 
