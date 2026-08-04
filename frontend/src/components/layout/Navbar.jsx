@@ -8,12 +8,11 @@ import {
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import api from "../../services/apiService";
 import { getNotifications } from "../../utils/notifications";
-function Navbar({
-  sidebarOpen,
-  setSidebarOpen,
-}) {
+
+function Navbar({ sidebarOpen, setSidebarOpen }) {
   const navigate = useNavigate();
 
   const [showMenu, setShowMenu] = useState(false);
@@ -21,39 +20,47 @@ function Navbar({
   const [showSearch, setShowSearch] = useState(false);
   const [showNotification, setShowNotification] = useState(false);
 
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+
   const profileImage =
     localStorage.getItem("profileImage") ||
     "/images/default-avatar.jpeg";
 
+  useEffect(() => {
+    fetchUser();
+  }, []);
+
+  const fetchUser = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await api.get("/auth/me", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setName(response.data.name);
+      setEmail(response.data.email);
+    } catch (error) {
+      console.error("Failed to fetch user:", error);
+    }
+  };
+
   const pages = [
-    {
-      name: "Dashboard",
-      path: "/dashboard",
-    },
-    {
-      name: "Upload Scan",
-      path: "/upload",
-    },
-    {
-      name: "History",
-      path: "/history",
-    },
-    {
-      name: "Profile",
-      path: "/profile",
-    },
-    {
-      name: "Settings",
-      path: "/settings",
-    },
+    { name: "Dashboard", path: "/dashboard" },
+    { name: "Upload Scan", path: "/upload" },
+    { name: "History", path: "/history" },
+    { name: "Profile", path: "/profile" },
+    { name: "Settings", path: "/settings" },
   ];
 
   const filteredPages = pages.filter((page) =>
     page.name.toLowerCase().includes(search.toLowerCase())
   );
 
- const [notifications, setNotifications] = useState(getNotifications());
-    
+  const [notifications, setNotifications] = useState(getNotifications());
 
   return (
     <header className="h-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-8">
@@ -72,7 +79,7 @@ function Navbar({
       {/* Right */}
       <div className="flex items-center gap-5">
 
-        {/* SEARCH */}
+        {/* Search */}
         <div className="relative">
 
           <Search
@@ -85,14 +92,14 @@ function Navbar({
             placeholder="Search..."
             value={search}
             onChange={(e) => {
-  setSearch(e.target.value);
-  setShowSearch(e.target.value.trim() !== "");
-}}
+              setSearch(e.target.value);
+              setShowSearch(e.target.value.trim() !== "");
+            }}
             onFocus={() => {
-  if (search.trim() !== "") {
-    setShowSearch(true);
-  }
-}}
+              if (search.trim() !== "") {
+                setShowSearch(true);
+              }
+            }}
             onBlur={() => setTimeout(() => setShowSearch(false), 200)}
             className="w-72 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-cyan-500"
           />
@@ -125,19 +132,14 @@ function Navbar({
 
         </div>
 
-        {/* NOTIFICATIONS */}
+        {/* Notifications */}
         <div className="relative">
 
           <button
-            onClick={() =>
-              setShowNotification(!showNotification)
-            }
+            onClick={() => setShowNotification(!showNotification)}
             className="relative rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 shadow hover:bg-slate-100 dark:hover:bg-slate-700 transition"
           >
-            <Bell
-              size={22}
-              className="dark:text-white"
-            />
+            <Bell size={22} className="dark:text-white" />
 
             <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
               {notifications.filter((n) => !n.read).length}
@@ -146,75 +148,61 @@ function Navbar({
           </button>
 
           {showNotification && (
-
             <div className="absolute right-0 mt-3 w-80 rounded-2xl border bg-white dark:bg-slate-800 shadow-2xl z-50">
 
               <div className="border-b p-4 dark:border-slate-700">
-
                 <h2 className="font-bold dark:text-white">
                   Notifications
                 </h2>
-
               </div>
 
               {notifications.length === 0 ? (
+                <div className="p-6 text-center text-slate-500 dark:text-slate-300">
+                  No Notifications Yet 🎉
+                </div>
+              ) : (
+                notifications.map((item) => (
+                  <div
+                    key={item.id}
+                    className="border-b px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700"
+                  >
+                    <p className="font-semibold dark:text-white">
+                      {item.title}
+                    </p>
 
-  <div className="p-6 text-center text-slate-500 dark:text-slate-300">
-    No Notifications Yet 🎉
-  </div>
-
-) : (
-
-  notifications.map((item) => (
-
-    <div
-      key={item.id}
-      className="border-b px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700"
-    >
-
-      <p className="font-semibold dark:text-white">
-        {item.title}
-      </p>
-
-      <p className="text-sm text-slate-500 dark:text-slate-300">
-        {item.time}
-      </p>
-
-    </div>
-
-  ))
-
-)}
+                    <p className="text-sm text-slate-500 dark:text-slate-300">
+                      {item.time}
+                    </p>
+                  </div>
+                ))
+              )}
 
               <button
-  onClick={() => {
-    const updated = notifications.map((n) => ({
-      ...n,
-      read: true,
-    }));
+                onClick={() => {
+                  const updated = notifications.map((n) => ({
+                    ...n,
+                    read: true,
+                  }));
 
-    localStorage.setItem(
-      "notifications",
-      JSON.stringify(updated)
-    );
+                  localStorage.setItem(
+                    "notifications",
+                    JSON.stringify(updated)
+                  );
 
-    // Update React state
-    setNotifications(updated);
-
-    setShowNotification(false);
-  }}
-  className="w-full p-3 text-cyan-600 font-semibold hover:bg-slate-100 dark:hover:bg-slate-700"
->
-  Mark All as Read
-</button>
+                  setNotifications(updated);
+                  setShowNotification(false);
+                }}
+                className="w-full p-3 text-cyan-600 font-semibold hover:bg-slate-100 dark:hover:bg-slate-700"
+              >
+                Mark All as Read
+              </button>
 
             </div>
-
           )}
 
         </div>
 
-        {/* PROFILE */}
+        {/* Profile */}
         <div className="relative">
 
           <img
@@ -225,22 +213,22 @@ function Navbar({
           />
 
           {showMenu && (
-
             <div className="absolute right-0 mt-3 w-64 rounded-2xl border bg-white dark:bg-slate-800 shadow-2xl z-50">
 
               <div className="border-b p-5 dark:border-slate-700">
 
                 <img
                   src={profileImage}
+                  alt="Profile"
                   className="mx-auto h-16 w-16 rounded-full object-cover"
                 />
 
                 <h2 className="mt-3 text-center font-bold dark:text-white">
-                  Upasana Sharma
+                  {name}
                 </h2>
 
                 <p className="text-center text-sm text-slate-500 dark:text-slate-300">
-                  upa2@gmail.com
+                  {email}
                 </p>
 
               </div>
@@ -283,7 +271,6 @@ function Navbar({
               </button>
 
             </div>
-
           )}
 
         </div>
