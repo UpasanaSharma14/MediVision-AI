@@ -23,11 +23,13 @@ function Navbar({ sidebarOpen, setSidebarOpen }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
 
-  const profileImage =
-  localStorage.getItem("profileImage") ||
-  `https://ui-avatars.com/api/?name=${encodeURIComponent(
-    name || "User"
-  )}&background=0891b2&color=ffffff&size=256`;
+  const uploadedImage = localStorage.getItem("profileImage");
+
+const profileImage = uploadedImage
+  ? uploadedImage
+  : `https://ui-avatars.com/api/?name=${encodeURIComponent(
+      name || "User"
+    )}&background=0891b2&color=ffffff&size=256`;
 
   useEffect(() => {
     fetchUser();
@@ -43,8 +45,10 @@ function Navbar({ sidebarOpen, setSidebarOpen }) {
       },
     });
 
-    setName(response.data.user.name);
-    setEmail(response.data.user.email);
+    console.log("User from API:", response.data.user);
+
+setName(response.data.name);
+setEmail(response.data.email);
   } catch (error) {
     console.error("Failed to fetch user:", error);
   }
