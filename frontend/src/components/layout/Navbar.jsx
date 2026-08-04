@@ -24,29 +24,31 @@ function Navbar({ sidebarOpen, setSidebarOpen }) {
   const [email, setEmail] = useState("");
 
   const profileImage =
-    localStorage.getItem("profileImage") ||
-    "/images/default-avatar.jpeg";
+  localStorage.getItem("profileImage") ||
+  `https://ui-avatars.com/api/?name=${encodeURIComponent(
+    name || "User"
+  )}&background=0891b2&color=ffffff&size=256`;
 
   useEffect(() => {
     fetchUser();
   }, []);
 
   const fetchUser = async () => {
-    try {
-      const token = localStorage.getItem("token");
+  try {
+    const token = localStorage.getItem("token");
 
-      const response = await api.get("/auth/me", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    const response = await api.get("/auth/me", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-      setName(response.data.name);
-      setEmail(response.data.email);
-    } catch (error) {
-      console.error("Failed to fetch user:", error);
-    }
-  };
+    setName(response.data.user.name);
+    setEmail(response.data.user.email);
+  } catch (error) {
+    console.error("Failed to fetch user:", error);
+  }
+};
 
   const pages = [
     { name: "Dashboard", path: "/dashboard" },
@@ -260,16 +262,18 @@ function Navbar({ sidebarOpen, setSidebarOpen }) {
               <hr className="dark:border-slate-700" />
 
               <button
-                onClick={() => {
-                  localStorage.clear();
-                  navigate("/login");
-                }}
-                className="flex w-full items-center gap-3 px-5 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
-              >
-                <LogOut size={18} />
-                Logout
-              </button>
+  onClick={() => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("profileImage");
+    localStorage.removeItem("notifications");
 
+    navigate("/login");
+  }}
+  className="flex w-full items-center gap-3 px-5 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+>
+  <LogOut size={18} />
+  Logout
+</button>
             </div>
           )}
 
