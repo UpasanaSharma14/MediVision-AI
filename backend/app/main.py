@@ -11,10 +11,15 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "https://medi-vision-ai-eta.vercel.app",
-],
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+
+        # Production domain
+        "https://medi-vision-ai-eta.vercel.app",
+
+        # Current preview deployment
+        "https://medi-vision-ai-git-main-upa3.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
