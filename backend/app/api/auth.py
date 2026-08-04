@@ -2,7 +2,7 @@ from app.core.auth import get_current_user
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.schemas.user import UserRegister, UserLogin
+from app.schemas.user import UserRegister, UserLogin, UserResponse
 from app.models.user import User
 from app.core.security import hash_password, verify_password
 from app.dependencies import get_db
@@ -84,11 +84,8 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
     }
 
 
-@router.get("/me")
+@router.get("/me", response_model=UserResponse)
 def current_user(
-    user=Depends(get_current_user)
+    user: User = Depends(get_current_user)
 ):
-    return {
-        "message": "Protected Route",
-        "user": user
-    }
+    return user
