@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Upload,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import profile from "../../assets/profile.jpeg";
+import api from "../../services/apiService";
 
 const menu = [
   {
@@ -44,6 +46,30 @@ const menu = [
 ];
 
 function Sidebar() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    fetchUser();
+  }, []);
+
+  const fetchUser = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await api.get("/auth/me", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setName(response.data.name);
+      setEmail(response.data.email);
+    } catch (error) {
+      console.error("Failed to fetch user:", error);
+    }
+  };
+
   return (
     <aside className="w-80 min-h-screen bg-slate-950 text-white flex flex-col border-r border-slate-800">
 
@@ -131,19 +157,19 @@ function Sidebar() {
         <div className="flex items-center gap-4">
 
           <img
-  src={profile}
-  alt="Profile"
-  className="h-14 w-14 rounded-full border-2 border-cyan-500 object-cover"
-/>
+            src={profile}
+            alt="Profile"
+            className="h-14 w-14 rounded-full border-2 border-cyan-500 object-cover"
+          />
 
           <div>
 
             <h3 className="font-semibold text-lg">
-              Upasana
+              {name}
             </h3>
 
             <p className="text-sm text-slate-400">
-              Administrator
+              {email}
             </p>
 
           </div>
