@@ -1,4 +1,6 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime
+from datetime import datetime
+
 from app.db.database import Base
 
 
@@ -15,3 +17,8 @@ class Prediction(Base):
     prediction = Column(String)
 
     confidence = Column(Float)
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow
+    )

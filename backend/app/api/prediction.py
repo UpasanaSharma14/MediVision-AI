@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 import os
 import shutil
-
+from app.schemas.prediction import PredictionResponse
 from app.dependencies import get_db
 from app.core.auth import get_current_user
 from app.models.user import User
@@ -54,7 +54,7 @@ async def predict(
     }
 
 
-@router.get("/")
+@router.get("/", response_model=list[PredictionResponse])
 def get_predictions(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)

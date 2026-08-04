@@ -8,15 +8,36 @@ import {
   LogOut,
 } from "lucide-react";
 import DashboardLayout from "../../components/layout/DashboardLayout";
+import { useEffect } from "react";
+import api from "../../services/apiService";
 function Profile() {
-  const [name, setName] = useState("Upasana Sharma");
-  const [email] = useState("upa2@gmail.com");
+  const [name, setName] = useState("");
+const [email, setEmail] = useState("");
 
   const [profileImage, setProfileImage] = useState(
     localStorage.getItem("profileImage") ||
       "/images/default-avatar.png"
   );
+useEffect(() => {
+  fetchProfile();
+}, []);
 
+const fetchProfile = async () => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const response = await api.get("/auth/me", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    setName(response.data.user.name);
+    setEmail(response.data.user.email);
+  } catch (error) {
+    console.error(error);
+  }
+};
   const handleImageChange = (e) => {
     const file = e.target.files[0];
 
@@ -117,11 +138,11 @@ function Profile() {
               </label>
 
               <input
-                type="email"
-                value={email}
-                disabled
-                className="w-full border border-slate-300 dark:border-slate-600 rounded-xl p-4 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white"
-              />
+type="email"
+value={email}
+disabled
+className="w-full border border-slate-300 dark:border-slate-600 rounded-xl p-4 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white"
+/>
 
             </div>
 
