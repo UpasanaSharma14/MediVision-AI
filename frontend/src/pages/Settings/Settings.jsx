@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import {
   Moon,
@@ -7,12 +7,38 @@ import {
   Save,
   User,
 } from "lucide-react";
+import api from "../../services/apiService";
 
 function Settings() {
   const [darkMode, setDarkMode] = useState(
-  localStorage.getItem("darkMode") === "true"
-);
+    localStorage.getItem("darkMode") === "true"
+  );
+
   const [notifications, setNotifications] = useState(true);
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    fetchUser();
+  }, []);
+
+  const fetchUser = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await api.get("/auth/me", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setName(response.data.name);
+      setEmail(response.data.email);
+    } catch (error) {
+      console.error("Failed to fetch user:", error);
+    }
+  };
 
   const handleSave = () => {
     alert("Settings saved successfully!");
@@ -34,6 +60,7 @@ function Settings() {
 
           {/* Account */}
           <div>
+
             <h2 className="text-xl font-semibold flex items-center gap-2">
               <User size={20} />
               Account
@@ -43,20 +70,20 @@ function Settings() {
 
               <input
                 type="text"
-                value="Upasana Sharma"
+                value={name}
                 disabled
-               
-  className="w-full rounded-xl border p-3 bg-slate-100 dark:bg-slate-700 dark:border-slate-600 dark:text-white"
+                className="w-full rounded-xl border p-3 bg-slate-100 dark:bg-slate-700 dark:border-slate-600 dark:text-white"
               />
 
               <input
                 type="email"
-                value="upa2@gmail.com"
+                value={email}
                 disabled
-                className="w-full rounded-xl border p-3 bg-slate-100"
+                className="w-full rounded-xl border p-3 bg-slate-100 dark:bg-slate-700 dark:border-slate-600 dark:text-white"
               />
 
             </div>
+
           </div>
 
           <hr />
@@ -65,8 +92,11 @@ function Settings() {
           <div className="flex items-center justify-between">
 
             <div className="flex items-center gap-3">
-              <Moon className="text-slate-700" />
+
+              <Moon className="text-slate-700 dark:text-white" />
+
               <div>
+
                 <h3 className="font-semibold">
                   Dark Mode
                 </h3>
@@ -74,25 +104,27 @@ function Settings() {
                 <p className="text-sm text-slate-500">
                   Enable dark appearance.
                 </p>
+
               </div>
+
             </div>
 
             <input
               type="checkbox"
               checked={darkMode}
               onChange={() => {
-  const newValue = !darkMode;
+                const newValue = !darkMode;
 
-  setDarkMode(newValue);
+                setDarkMode(newValue);
 
-  localStorage.setItem("darkMode", newValue);
+                localStorage.setItem("darkMode", newValue);
 
-  if (newValue) {
-    document.documentElement.classList.add("dark");
-  } else {
-    document.documentElement.classList.remove("dark");
-  }
-}}
+                if (newValue) {
+                  document.documentElement.classList.add("dark");
+                } else {
+                  document.documentElement.classList.remove("dark");
+                }
+              }}
               className="w-5 h-5"
             />
 
@@ -104,8 +136,11 @@ function Settings() {
           <div className="flex items-center justify-between">
 
             <div className="flex items-center gap-3">
-              <Bell className="text-slate-700" />
+
+              <Bell className="text-slate-700 dark:text-white" />
+
               <div>
+
                 <h3 className="font-semibold">
                   Email Notifications
                 </h3>
@@ -113,7 +148,9 @@ function Settings() {
                 <p className="text-sm text-slate-500">
                   Receive prediction updates.
                 </p>
+
               </div>
+
             </div>
 
             <input
@@ -131,9 +168,11 @@ function Settings() {
           <div className="flex items-center justify-between">
 
             <div className="flex items-center gap-3">
-              <Lock className="text-slate-700" />
+
+              <Lock className="text-slate-700 dark:text-white" />
 
               <div>
+
                 <h3 className="font-semibold">
                   Password
                 </h3>
@@ -141,6 +180,7 @@ function Settings() {
                 <p className="text-sm text-slate-500">
                   Change your account password.
                 </p>
+
               </div>
 
             </div>
