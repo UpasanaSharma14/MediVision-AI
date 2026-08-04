@@ -21,3 +21,18 @@ export async function analyzeXray(file) {
 
   return response.data;
 }
+
+export async function getPredictions() {
+  const token = localStorage.getItem("token");
+
+  const response = await axios.get(
+    `${API_URL}/predict/`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
+}
