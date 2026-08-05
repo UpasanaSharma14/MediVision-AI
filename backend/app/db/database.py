@@ -19,21 +19,32 @@ engine = create_engine(DATABASE_URL)
 # ==========================
 try:
     with engine.connect() as conn:
-        print("✅ Connected to PostgreSQL")
+
+        print("DATABASE_URL:", DATABASE_URL)
 
         result = conn.execute(text("""
-            SELECT column_name
+            SELECT current_database(),
+                   current_schema(),
+                   current_user;
+        """))
+
+        print("DATABASE INFO:")
+        for row in result:
+            print(row)
+
+        result = conn.execute(text("""
+            SELECT
+                table_schema,
+                table_name,
+                column_name
             FROM information_schema.columns
             WHERE table_name = 'predictions'
             ORDER BY ordinal_position;
         """))
 
-        print("========== PREDICTIONS TABLE COLUMNS ==========")
-
+        print("========== PREDICTIONS TABLE ==========")
         for row in result:
-            print(row[0])
-
-        print("==============================================")
+            print(row)
 
 except Exception as e:
     print("❌ Database Error:")
