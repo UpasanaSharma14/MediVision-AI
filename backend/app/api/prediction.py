@@ -54,15 +54,9 @@ async def predict(
     }
 
 
-@router.get("/", response_model=list[PredictionResponse])
+@router.get("/")
 def get_predictions(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    predictions = (
-        db.query(Prediction)
-        .filter(Prediction.user_id == current_user.id)
-        .all()
-    )
-
-    return predictions
+    return []
