@@ -19,32 +19,31 @@ engine = create_engine(DATABASE_URL)
 # ==========================
 try:
     with engine.connect() as conn:
+     print("DATABASE_URL:", DATABASE_URL)
 
-        print("DATABASE_URL:", DATABASE_URL)
+    result = conn.execute(text("""
+        SELECT
+            current_database() AS db,
+            current_schema() AS schema,
+            inet_server_addr() AS server_ip,
+            inet_server_port() AS port;
+    """))
 
-        result = conn.execute(text("""
-            SELECT current_database(),
-                   current_schema(),
-                   current_user;
-        """))
+    print("DATABASE DETAILS:")
+    for row in result:
+        print(row)
 
-        print("DATABASE INFO:")
-        for row in result:
-            print(row)
+    result = conn.execute(text("""
+        SELECT *
+        FROM information_schema.columns
+        WHERE table_name = 'predictions';
+    """))
 
-        result = conn.execute(text("""
-            SELECT
-                table_schema,
-                table_name,
-                column_name
-            FROM information_schema.columns
-            WHERE table_name = 'predictions'
-            ORDER BY ordinal_position;
-        """))
+    rows = result.fetchall()
 
-        print("========== PREDICTIONS TABLE ==========")
-        for row in result:
-            print(row)
+    print("TOTAL COLUMNS:", len(rows))
+    for row in rows:
+        print(row)
 
 except Exception as e:
     print("❌ Database Error:")
