@@ -103,7 +103,7 @@ function History() {
 
                     <td className="p-4">
   <img
-    src={`https://medivision-ai-0gyd.onrender.com/uploads/${scan.image_name}`}
+    src={`http://127.0.0.1:8000/uploads/${scan.image_name}`}
     alt={scan.image_name}
     className="h-16 w-16 rounded-lg object-cover border"
     onError={(e) => {

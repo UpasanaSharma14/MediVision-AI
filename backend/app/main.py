@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
+
 from app.db.database import Base, engine
 
 # Import models
@@ -13,6 +14,7 @@ Base.metadata.create_all(bind=engine)
 
 from app.api.auth import router as auth_router
 from app.api.prediction import router as prediction_router
+from app.api.contact import router as contact_router
 
 app = FastAPI(
     title="MediVision AI API",
@@ -39,7 +41,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(prediction_router)
-
+app.include_router(contact_router)
 app.mount(
     "/uploads",
     StaticFiles(directory="uploads"),

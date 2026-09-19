@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "https://medivision-ai-0gyd.onrender.com";
+const API_URL = "http://127.0.0.1:8000";
 
 export async function loginUser(email, password) {
   const response = await axios.post(

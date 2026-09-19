@@ -10,7 +10,10 @@ import {
   Timer,
   AlertTriangle,
   CheckCircle2,
+  FileText,
 } from "lucide-react";
+
+import { useNavigate } from "react-router-dom";
 
 export default function PredictionCard({
   prediction = "PNEUMONIA",
@@ -19,8 +22,24 @@ export default function PredictionCard({
   model = "ResNet50",
   time = "1.8 sec",
 }) {
+  const navigate = useNavigate();
+
   const isPneumonia =
-    prediction.toUpperCase() === "PNEUMONIA";
+    prediction?.toUpperCase() === "PNEUMONIA";
+
+  const confidenceValue = Number(confidence) || 0;
+
+  const handleViewReport = () => {
+    navigate("/result", {
+      state: {
+        prediction,
+        confidence: confidenceValue,
+        severity,
+        model,
+        processingTime: time,
+      },
+    });
+  };
 
   return (
     <motion.div
@@ -29,8 +48,8 @@ export default function PredictionCard({
       transition={{ duration: 0.5 }}
       className="bg-white dark:bg-slate-900 rounded-3xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 transition-colors duration-300"
     >
-      {/* Header */}
 
+      {/* Header */}
       <div className="flex items-center justify-between mb-8">
 
         <h2 className="text-2xl font-bold text-slate-800 dark:text-white">
@@ -52,7 +71,6 @@ export default function PredictionCard({
       </div>
 
       {/* Diagnosis */}
-
       <div className="mb-8">
 
         <p className="text-slate-500 dark:text-slate-300 text-sm mb-2">
@@ -72,7 +90,6 @@ export default function PredictionCard({
       </div>
 
       {/* AI Confidence */}
-
       <div className="space-y-6">
 
         <div className="flex items-center justify-between">
@@ -89,15 +106,24 @@ export default function PredictionCard({
 
           </div>
 
-          <div className="w-24 h-24">
+          {/* CONFIDENCE CIRCLE */}
+          <div className="w-28 h-28">
 
             <CircularProgressbar
-              value={confidence}
-              text={`${confidence}%`}
+              value={confidenceValue}
+              text={`${confidenceValue.toFixed(1)}%`}
               styles={buildStyles({
-                pathColor: "#06b6d4",
-                textColor: "#ffffff",
-                trailColor: "#334155",
+                pathColor: isPneumonia
+                  ? "#06b6d4"
+                  : "#10b981",
+
+                trailColor: "#e2e8f0",
+
+                textColor: "#0f172a",
+
+                textSize: "18px",
+
+                pathTransitionDuration: 1,
               })}
             />
 
@@ -106,7 +132,6 @@ export default function PredictionCard({
         </div>
 
         {/* Model */}
-
         <div className="flex justify-between items-center">
 
           <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
@@ -127,7 +152,6 @@ export default function PredictionCard({
         </div>
 
         {/* Processing Time */}
-
         <div className="flex justify-between items-center">
 
           <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
@@ -148,7 +172,6 @@ export default function PredictionCard({
         </div>
 
         {/* Severity */}
-
         <div className="flex justify-between items-center">
 
           <span className="text-slate-700 dark:text-slate-300">
@@ -171,16 +194,20 @@ export default function PredictionCard({
 
       </div>
 
-      {/* Button */}
-
+      {/* View Full Report */}
       <button
-        className={`mt-10 w-full py-4 rounded-xl text-white font-semibold transition ${
+        onClick={handleViewReport}
+        className={`mt-10 w-full py-4 rounded-xl text-white font-semibold transition flex items-center justify-center gap-2 ${
           isPneumonia
             ? "bg-red-500 hover:bg-red-600"
             : "bg-green-500 hover:bg-green-600"
         }`}
       >
+
+        <FileText size={20} />
+
         View Full Report
+
       </button>
 
     </motion.div>
