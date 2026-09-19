@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 import os
 import shutil
-from app.schemas.prediction import PredictionResponse
+
 from app.dependencies import get_db
 from app.core.auth import get_current_user
 from app.models.user import User
@@ -19,12 +19,17 @@ UPLOAD_FOLDER = "uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
+# =========================
+# PREDICT X-RAY
+# =========================
+
 @router.post("/")
 async def predict(
     image: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+
     file_path = os.path.join(
         UPLOAD_FOLDER,
         image.filename
@@ -54,9 +59,29 @@ async def predict(
     }
 
 
+# =========================
+# GET SCAN HISTORY
+# =========================
+
 @router.get("/")
 def get_predictions(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    return []
+
+    predictions = (
+        db.query(Prediction)
+        .filter(Prediction.user_id == current_user.id)
+        .order_by(Prediction.id.desc())
+        .all()
+    )
+
+    return [
+        {
+            "id": prediction.id,
+            "image_name": prediction.image_name,
+            "prediction": prediction.prediction,
+            "confidence": prediction.confidence
+        }
+        for prediction in predictions
+    ]
