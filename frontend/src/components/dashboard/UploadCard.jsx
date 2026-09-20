@@ -20,9 +20,11 @@ function UploadCard({
   setResult,
   loading,
   setLoading,
+  selectedFile,
+  setSelectedFile,
+  preview,
+  setPreview
 }) {
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [preview, setPreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState("");
 

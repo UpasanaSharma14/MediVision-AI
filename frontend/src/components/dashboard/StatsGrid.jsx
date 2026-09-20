@@ -11,10 +11,10 @@ import { getPredictions } from "../../services/predictionService";
 
 function StatsGrid() {
   const [stats, setStats] = useState({
-    totalScans: 0,
-    normalCases: 0,
-    pneumoniaCases: 0,
-    lastResult: "--",
+    totalScansToday: 0,
+    normalScans: 0,
+    positiveDetections: 0,
+    avgConfidence: "--",
   });
 
   useEffect(() => {
@@ -25,58 +25,60 @@ function StatsGrid() {
     try {
       const data = await getPredictions();
 
-      const totalScans = data.length;
+      // For mock purposes, assume all returned scans are "today"
+      const totalScansToday = data.length;
 
-      const normalCases = data.filter(
+      const normalScans = data.filter(
         (scan) => scan.prediction === "NORMAL"
       ).length;
 
-      const pneumoniaCases = data.filter(
+      const positiveDetections = data.filter(
         (scan) => scan.prediction === "PNEUMONIA"
       ).length;
-
-      const lastResult =
-        totalScans > 0
-          ? data[data.length - 1].prediction
-          : "--";
+      
+      let avgConfidence = "--";
+      if (data.length > 0) {
+        const totalConf = data.reduce((acc, curr) => acc + (Number(curr.confidence) || 0), 0);
+        avgConfidence = (totalConf / data.length).toFixed(1) + "%";
+      }
 
       setStats({
-        totalScans,
-        normalCases,
-        pneumoniaCases,
-        lastResult,
+        totalScansToday,
+        normalScans,
+        positiveDetections,
+        avgConfidence,
       });
 
     } catch (error) {
       console.error(error);
     }
-  };
+  }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mt-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 
       <StatCard
-        title="Total Scans"
-        value={stats.totalScans}
+        title="Total Scans Today"
+        value={stats.totalScansToday}
         icon={<Activity className="text-blue-600" />}
       />
 
       <StatCard
-        title="Normal Cases"
-        value={stats.normalCases}
-        icon={<Brain className="text-green-600" />}
-      />
-
-      <StatCard
-        title="Pneumonia Cases"
-        value={stats.pneumoniaCases}
+        title="Positive Detections"
+        value={stats.positiveDetections}
         icon={<AlertTriangle className="text-red-600" />}
       />
 
       <StatCard
-        title="Last Result"
-        value={stats.lastResult}
+        title="Normal Scans"
+        value={stats.normalScans}
         icon={<CheckCircle className="text-emerald-500" />}
+      />
+
+      <StatCard
+        title="Avg. Confidence"
+        value={stats.avgConfidence}
+        icon={<Brain className="text-cyan-600" />}
       />
 
     </div>
