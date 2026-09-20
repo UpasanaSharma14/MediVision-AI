@@ -33,6 +33,24 @@ export async function analyzeXray(file) {
   }
 }
 
+// Confirm and save prediction
+export async function confirmAnalysis(data) {
+  try {
+    const token = localStorage.getItem("token");
+
+    const response = await api.post("/predict/confirm", data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Confirm Error:", error);
+    throw error;
+  }
+}
+
 // Get prediction history of logged-in user
 export async function getPredictions() {
   try {

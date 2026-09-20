@@ -1,25 +1,105 @@
 import { useState } from "react";
 import UploadCard from "./UploadCard";
 import ConfidenceGauge from "./ConfidenceGauge";
-import { User, Calendar, History, Upload, Activity, Clock } from "lucide-react";
-import { motion } from "framer-motion";
+import { User, Calendar, History, Upload, Activity, Clock, CheckCircle2, Download, Loader2, Edit3, Check } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import jsPDF from "jspdf";
+import { confirmAnalysis } from "../../services/predictionService";
+import { useActiveScan } from "../../context/ActiveScanContext";
 
 function AnalysisSection() {
-  const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   
-  // Lifted state from UploadCard
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [preview, setPreview] = useState(null);
+  // Use Global State to persist across navigation
+  const {
+    result, setResult,
+    preview, setPreview,
+    selectedFile, setSelectedFile,
+    patientName, setPatientName,
+    patientAge, setPatientAge,
+    patientDate, setPatientDate,
+    isConfirmed, setIsConfirmed,
+    resetScan
+  } = useActiveScan();
 
-  const resetAnalysis = () => {
-    setResult(null);
-    setPreview(null);
-    setSelectedFile(null);
+  const handleConfirm = async () => {
+    if (!patientName || !patientAge) {
+      alert("Please enter patient name and age.");
+      return;
+    }
+    
+    try {
+      setConfirming(true);
+      await confirmAnalysis({
+        image_name: result.filename,
+        prediction: result.prediction,
+        confidence: result.confidence,
+        patient_name: patientName,
+        patient_age: patientAge
+      });
+      setIsConfirmed(true);
+    } catch (error) {
+      alert("Failed to confirm and save the report.");
+    } finally {
+      setConfirming(false);
+    }
   };
 
-  const saveToHistory = () => {
-    alert("Saved to History!");
+  const generatePDF = () => {
+    const doc = new jsPDF();
+    
+    // Medical Header
+    doc.setFontSize(22);
+    doc.setTextColor(8, 145, 178); // Cyan-600
+    doc.text("MediVision AI", 105, 20, null, null, "center");
+    
+    doc.setFontSize(14);
+    doc.setTextColor(100);
+    doc.text("Automated Radiological Report", 105, 30, null, null, "center");
+    
+    doc.setLineWidth(0.5);
+    doc.setDrawColor(200);
+    doc.line(20, 35, 190, 35);
+    
+    // Patient Info
+    doc.setFontSize(12);
+    doc.setTextColor(40);
+    doc.text(`Patient Name: ${patientName}`, 20, 50);
+    doc.text(`Age: ${patientAge}`, 150, 50);
+    doc.text(`Date of Scan: ${patientDate}`, 20, 60);
+    doc.text(`Report ID: #${Math.floor(100000 + Math.random() * 900000)}`, 150, 60);
+    
+    // AI Analysis Results
+    doc.setFontSize(14);
+    doc.setTextColor(0);
+    doc.text("AI Diagnostic Findings", 20, 80);
+    doc.setLineWidth(0.2);
+    doc.line(20, 82, 70, 82);
+    
+    doc.setFontSize(12);
+    const isPneumonia = result.prediction.toUpperCase() === "PNEUMONIA";
+    doc.setTextColor(isPneumonia ? 220 : 10, isPneumonia ? 38 : 150, isPneumonia ? 38 : 100);
+    doc.text(`Prediction: ${result.prediction}`, 20, 95);
+    doc.setTextColor(40);
+    doc.text(`Confidence Score: ${Number(result.confidence).toFixed(2)}%`, 20, 105);
+    
+    // Add image thumbnail
+    if (preview) {
+      try {
+        doc.addImage(preview, "JPEG", 20, 120, 80, 80);
+      } catch (e) {
+        console.warn("Could not add image to PDF", e);
+      }
+    }
+    
+    // Footer / Signature
+    doc.setDrawColor(0);
+    doc.line(130, 230, 190, 230);
+    doc.setFontSize(10);
+    doc.text("Radiologist / Attending Physician Signature", 132, 235);
+    
+    doc.save(`MediVision_Report_${patientName.replace(/\s+/g, '_')}.pdf`);
   };
 
   if (result) {
@@ -78,10 +158,11 @@ function AnalysisSection() {
               </div>
             </div>
 
-            {/* Quick Patient Info Form */}
-            <div className="flex-1 bg-slate-50 dark:bg-slate-800/50 rounded-[1.5rem] p-6 border border-slate-200 dark:border-slate-700">
+            {/* Patient Info Form */}
+            <div className="flex-1 bg-slate-50 dark:bg-slate-800/50 rounded-[1.5rem] p-6 border border-slate-200 dark:border-slate-700 relative">
+              
               <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-4">
-                Attach Patient Details
+                Patient Details
               </h3>
               <div className="space-y-4">
                 <div>
@@ -92,7 +173,10 @@ function AnalysisSection() {
                     <User size={18} className="absolute left-3.5 top-3 text-slate-400" />
                     <input 
                       type="text" 
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none transition" 
+                      value={patientName}
+                      disabled={isConfirmed}
+                      onChange={(e) => setPatientName(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none transition disabled:opacity-60" 
                       placeholder="e.g. John Doe" 
                     />
                   </div>
@@ -105,7 +189,10 @@ function AnalysisSection() {
                     </label>
                     <input 
                       type="number" 
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none transition" 
+                      value={patientAge}
+                      disabled={isConfirmed}
+                      onChange={(e) => setPatientAge(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none transition disabled:opacity-60" 
                       placeholder="45" 
                     />
                   </div>
@@ -117,8 +204,10 @@ function AnalysisSection() {
                       <Calendar size={18} className="absolute left-3.5 top-3 text-slate-400" />
                       <input 
                         type="date" 
-                        defaultValue={new Date().toISOString().split('T')[0]}
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none transition" 
+                        value={patientDate}
+                        disabled={isConfirmed}
+                        onChange={(e) => setPatientDate(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 outline-none transition disabled:opacity-60" 
                       />
                     </div>
                   </div>
@@ -129,18 +218,51 @@ function AnalysisSection() {
             {/* Quick Actions */}
             <div className="flex flex-col sm:flex-row gap-4 pt-2">
               <button 
-                onClick={saveToHistory} 
-                className="flex-1 flex items-center justify-center gap-2 bg-cyan-600 text-white py-3.5 rounded-xl hover:bg-cyan-700 font-semibold shadow-lg shadow-cyan-600/20 transition-all active:scale-95"
+                onClick={handleConfirm}
+                disabled={confirming || isConfirmed}
+                className={`flex-1 flex items-center justify-center gap-2 text-white py-3.5 rounded-xl font-semibold shadow-lg transition-all active:scale-95 disabled:cursor-not-allowed ${
+                  isConfirmed 
+                    ? 'bg-emerald-500 shadow-emerald-500/20' 
+                    : 'bg-cyan-600 hover:bg-cyan-700 shadow-cyan-600/20 disabled:opacity-70'
+                }`}
               >
-                <History size={18} /> Save to History
+                {confirming ? (
+                  <Loader2 className="animate-spin" size={18} />
+                ) : isConfirmed ? (
+                  <Check size={18} />
+                ) : (
+                  <History size={18} />
+                )} 
+                {confirming ? "Saving..." : isConfirmed ? "Confirmed! ✅" : "Confirm & Finalize"}
               </button>
-              <button 
-                onClick={resetAnalysis} 
-                className="flex-1 flex items-center justify-center gap-2 border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-white py-3.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold transition-all active:scale-95"
-              >
-                <Upload size={18} /> Analyze New Scan
-              </button>
+              
+              {!isConfirmed ? (
+                <button 
+                  onClick={resetScan} 
+                  className="flex-1 flex items-center justify-center gap-2 border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-white py-3.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold transition-all active:scale-95"
+                >
+                  <Upload size={18} /> Analyze New Scan
+                </button>
+              ) : (
+                <button 
+                  onClick={generatePDF}
+                  className="flex-1 flex items-center justify-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-3.5 rounded-xl font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition-all active:scale-95"
+                >
+                  <Download size={18} /> Download PDF
+                </button>
+              )}
             </div>
+            
+            {isConfirmed && (
+               <div className="flex justify-center mt-2">
+                 <button 
+                    onClick={resetScan}
+                    className="text-sm font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+                 >
+                   Clear & Analyze New Scan
+                 </button>
+               </div>
+            )}
             
           </div>
         </div>

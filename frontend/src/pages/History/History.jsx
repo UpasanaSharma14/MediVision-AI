@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../components/layout/DashboardLayout";
-import { Search, Eye } from "lucide-react";
+import { Search, Eye, Download } from "lucide-react";
 import api from "../../services/apiService";
 
 function History() {
@@ -147,8 +147,7 @@ function History() {
                       </span>
                     </td>
 
-                    <td className="p-4 text-slate-700 dark:text-slate-300">
-
+                    <td className="p-4 flex gap-2">
                       <button
                         onClick={() =>
                           navigate("/result", {
@@ -159,9 +158,81 @@ function History() {
                             },
                           })
                         }
-                        className="rounded-lg bg-cyan-600 p-2 text-white hover:bg-cyan-700 transition"
+                        title="View Details"
+                        className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2 text-slate-700 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition"
                       >
                         <Eye size={18} />
+                      </button>
+
+                      <button
+                        onClick={async () => {
+                          try {
+                            const imgUrl = `http://127.0.0.1:8000/uploads/${scan.image_name}`;
+                            const response = await fetch(imgUrl);
+                            const blob = await response.blob();
+                            const base64 = await new Promise((resolve) => {
+                                const reader = new FileReader();
+                                reader.onloadend = () => resolve(reader.result);
+                                reader.readAsDataURL(blob);
+                            });
+
+                            const { jsPDF } = await import("jspdf");
+                            const doc = new jsPDF();
+                            
+                            // Medical Header
+                            doc.setFontSize(22);
+                            doc.setTextColor(8, 145, 178); // Cyan-600
+                            doc.text("MediVision AI", 105, 20, null, null, "center");
+                            
+                            doc.setFontSize(14);
+                            doc.setTextColor(100);
+                            doc.text("Automated Radiological Report", 105, 30, null, null, "center");
+                            
+                            doc.setLineWidth(0.5);
+                            doc.setDrawColor(200);
+                            doc.line(20, 35, 190, 35);
+                            
+                            // Patient Info
+                            doc.setFontSize(12);
+                            doc.setTextColor(40);
+                            doc.text(`Patient Name: ${scan.patient_name || 'Unknown Patient'}`, 20, 50);
+                            doc.text(`Age: ${scan.patient_age || 'N/A'}`, 150, 50);
+                            doc.text(`Date of Scan: ${scan.created_at ? new Date(scan.created_at).toLocaleDateString() : new Date().toLocaleDateString()}`, 20, 60);
+                            doc.text(`Report ID: #${scan.id || Math.floor(100000 + Math.random() * 900000)}`, 150, 60);
+                            
+                            // AI Analysis Results
+                            doc.setFontSize(14);
+                            doc.setTextColor(0);
+                            doc.text("AI Diagnostic Findings", 20, 80);
+                            doc.setLineWidth(0.2);
+                            doc.line(20, 82, 70, 82);
+                            
+                            doc.setFontSize(12);
+                            const isPneumonia = scan.prediction.toUpperCase() === "PNEUMONIA";
+                            doc.setTextColor(isPneumonia ? 220 : 10, isPneumonia ? 38 : 150, isPneumonia ? 38 : 100);
+                            doc.text(`Prediction: ${scan.prediction}`, 20, 95);
+                            doc.setTextColor(40);
+                            doc.text(`Confidence Score: ${Number(scan.confidence).toFixed(2)}%`, 20, 105);
+                            
+                            // Add image thumbnail
+                            doc.addImage(base64, "JPEG", 20, 120, 80, 80);
+                            
+                            // Footer / Signature
+                            doc.setDrawColor(0);
+                            doc.line(130, 230, 190, 230);
+                            doc.setFontSize(10);
+                            doc.text("Radiologist / Attending Physician Signature", 132, 235);
+                            
+                            doc.save(`MediVision_Report_${(scan.patient_name || 'Patient').replace(/\s+/g, '_')}.pdf`);
+                          } catch (error) {
+                            console.error("PDF Generation Error", error);
+                            alert("Failed to generate PDF. Could not load image.");
+                          }
+                        }}
+                        title="Download Report"
+                        className="rounded-lg bg-cyan-600 p-2 text-white hover:bg-cyan-700 transition"
+                      >
+                        <Download size={18} />
                       </button>
 
                     </td>

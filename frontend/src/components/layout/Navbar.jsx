@@ -77,8 +77,8 @@ setEmail(response.data.email);
           Dashboard
         </h1>
 
-        <p className="text-slate-500 dark:text-slate-300">
-          Welcome back 👋
+        <p className="text-slate-500 dark:text-slate-300 mt-1">
+          Welcome back
         </p>
       </div>
 

@@ -18,6 +18,10 @@ class Prediction(Base):
 
     confidence = Column(Float)
 
+    patient_name = Column(String, nullable=True)
+
+    patient_age = Column(String, nullable=True)
+
     created_at = Column(
         DateTime,
         default=datetime.utcnow

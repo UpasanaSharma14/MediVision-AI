@@ -4,11 +4,17 @@ import { BrowserRouter } from "react-router-dom";
 import "@fontsource/plus-jakarta-sans";
 import "./index.css";
 import App from "./App";
+import { ThemeProvider } from "./context/ThemeContext";
+import { ActiveScanProvider } from "./context/ActiveScanContext";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <ThemeProvider>
+        <ActiveScanProvider>
+          <App />
+        </ActiveScanProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </StrictMode>
 );

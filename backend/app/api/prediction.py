@@ -40,23 +40,44 @@ async def predict(
 
     result = predict_image(file_path)
 
+    return {
+        "filename": image.filename,
+        "prediction": result["prediction"],
+        "confidence": result["confidence"]
+    }
+
+# =========================
+# CONFIRM & SAVE X-RAY
+# =========================
+from pydantic import BaseModel
+
+class ConfirmRequest(BaseModel):
+    image_name: str
+    prediction: str
+    confidence: float
+    patient_name: str = None
+    patient_age: str = None
+
+@router.post("/confirm")
+def confirm_prediction(
+    request: ConfirmRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     new_prediction = Prediction(
         user_id=current_user.id,
-        image_name=image.filename,
-        prediction=result["prediction"],
-        confidence=result["confidence"]
+        image_name=request.image_name,
+        prediction=request.prediction,
+        confidence=request.confidence,
+        patient_name=request.patient_name,
+        patient_age=request.patient_age
     )
 
     db.add(new_prediction)
     db.commit()
     db.refresh(new_prediction)
 
-    return {
-        "prediction_id": new_prediction.id,
-        "filename": image.filename,
-        "prediction": result["prediction"],
-        "confidence": result["confidence"]
-    }
+    return {"message": "Saved successfully", "id": new_prediction.id}
 
 
 # =========================
@@ -81,7 +102,10 @@ def get_predictions(
             "id": prediction.id,
             "image_name": prediction.image_name,
             "prediction": prediction.prediction,
-            "confidence": prediction.confidence
+            "confidence": prediction.confidence,
+            "patient_name": prediction.patient_name,
+            "patient_age": prediction.patient_age,
+            "created_at": prediction.created_at
         }
         for prediction in predictions
     ]
