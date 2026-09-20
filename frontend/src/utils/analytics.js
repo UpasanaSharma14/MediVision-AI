@@ -59,3 +59,46 @@ export function processWeeklyData(scans) {
 
   return { chartData, trendText, isPositive };
 }
+
+export function processMonthlyTrends(scans) {
+  const now = new Date();
+  
+  // Last 30 days daily data
+  const chartData = [];
+  
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    chartData.push({
+      timestamp: d.getTime(),
+      dateStr: d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      total: 0,
+      positive: 0
+    });
+  }
+
+  const thirtyDaysAgo = chartData[0].timestamp;
+
+  if (Array.isArray(scans)) {
+    scans.forEach(scan => {
+      const scanDate = new Date(scan.created_at || new Date());
+      const scanTime = scanDate.getTime();
+
+      // Only process scans from the last 30 days
+      if (scanTime >= thirtyDaysAgo) {
+        const bucket = chartData.find(d => {
+          const bucketDate = new Date(d.timestamp);
+          return bucketDate.getDate() === scanDate.getDate() && bucketDate.getMonth() === scanDate.getMonth();
+        });
+        
+        if (bucket) {
+          bucket.total++;
+          if (scan.prediction === "PNEUMONIA") {
+            bucket.positive++;
+          }
+        }
+      }
+    });
+  }
+
+  return chartData;
+}

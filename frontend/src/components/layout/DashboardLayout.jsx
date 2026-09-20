@@ -4,7 +4,7 @@ import { useState } from "react";
 function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   return (
-    <div className="flex min-h-screen bg-stone-50 dark:bg-slate-950 transition-colors duration-300">
+    <div className="flex min-h-screen bg-slate-100 dark:bg-slate-950 transition-colors duration-300">
       <Sidebar
   sidebarOpen={sidebarOpen}
   setSidebarOpen={setSidebarOpen}
@@ -16,7 +16,7 @@ function DashboardLayout({ children }) {
   setSidebarOpen={setSidebarOpen}
 />
 
-        <main className="flex-1 p-8 overflow-y-auto bg-stone-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-300">
+        <main className="flex-1 p-6 lg:p-10 overflow-y-auto bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-300">
           {children}
         </main>
       </div>
