@@ -16,7 +16,7 @@ function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const handleRegister = async () => {
+  async function handleRegister() {
     if (password !== confirmPassword) {
       alert("Passwords do not match.");
       return;

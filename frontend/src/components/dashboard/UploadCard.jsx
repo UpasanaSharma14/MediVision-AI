@@ -99,7 +99,7 @@ function UploadCard({
     setError("");
   };
 
-  const handleAnalyze = async () => {
+  async function handleAnalyze() {
     if (!selectedFile || loading) return;
 
     try {

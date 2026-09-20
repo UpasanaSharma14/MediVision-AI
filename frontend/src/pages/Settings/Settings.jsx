@@ -23,7 +23,7 @@ function Settings() {
     fetchUser();
   }, []);
 
-  const fetchUser = async () => {
+  async function fetchUser() {
     try {
       const token = localStorage.getItem("token");
 

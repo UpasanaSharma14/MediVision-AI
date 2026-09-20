@@ -12,7 +12,7 @@ import { useState, useEffect } from "react";
 import api from "../../services/apiService";
 import { getNotifications } from "../../utils/notifications";
 
-function Navbar({ sidebarOpen, setSidebarOpen }) {
+function Navbar() {
   const navigate = useNavigate();
 
   const [showMenu, setShowMenu] = useState(false);
@@ -35,7 +35,7 @@ const profileImage = uploadedImage
     fetchUser();
   }, []);
 
-  const fetchUser = async () => {
+  async function fetchUser() {
   try {
     const token = localStorage.getItem("token");
 
@@ -140,72 +140,70 @@ setEmail(response.data.email);
 
         {/* Notifications */}
         <div className="relative">
-
           <button
             onClick={() => setShowNotification(!showNotification)}
-            className="relative rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 shadow hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+            className="relative rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition"
           >
-            <Bell size={22} className="dark:text-white" />
-
-            <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
-              {notifications.filter((n) => !n.read).length}
-            </span>
-
+            <Bell size={22} className="text-slate-600 dark:text-white" />
+            {notifications.filter((n) => !n.read).length > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white shadow-sm">
+                {notifications.filter((n) => !n.read).length}
+              </span>
+            )}
           </button>
 
+          {/* Framer Motion for Dropdown */}
           {showNotification && (
-            <div className="absolute right-0 mt-3 w-80 rounded-2xl border bg-white dark:bg-slate-800 shadow-2xl z-50">
-
-              <div className="border-b p-4 dark:border-slate-700">
-                <h2 className="font-bold dark:text-white">
-                  Notifications
-                </h2>
-              </div>
-
-              {notifications.length === 0 ? (
-                <div className="p-6 text-center text-slate-500 dark:text-slate-300">
-                  No Notifications Yet 🎉
+            <div className="absolute right-0 mt-3 w-80 z-50">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                <div className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 p-4 flex items-center justify-between">
+                  <h2 className="font-bold text-slate-800 dark:text-white">
+                    Notifications
+                  </h2>
+                  <span className="text-xs bg-cyan-100 text-cyan-800 px-2 py-1 rounded-full font-semibold">
+                    {notifications.filter((n) => !n.read).length} New
+                  </span>
                 </div>
-              ) : (
-                notifications.map((item) => (
-                  <div
-                    key={item.id}
-                    className="border-b px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700"
+
+                <div className="max-h-80 overflow-y-auto">
+                  {notifications.length === 0 ? (
+                    <div className="p-8 text-center text-slate-500 dark:text-slate-400">
+                      <Bell className="mx-auto mb-2 opacity-20" size={32} />
+                      <p>You're all caught up!</p>
+                    </div>
+                  ) : (
+                    notifications.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`p-4 border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${!item.read ? 'bg-cyan-50/50 dark:bg-cyan-900/10' : ''}`}
+                      >
+                        <p className={`font-semibold text-sm ${!item.read ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                          {item.title}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                          {item.time}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {notifications.length > 0 && (
+                  <button
+                    onClick={() => {
+                      const updated = notifications.map((n) => ({ ...n, read: true }));
+                      localStorage.setItem("notifications", JSON.stringify(updated));
+                      setNotifications(updated);
+                      setTimeout(() => setShowNotification(false), 300);
+                    }}
+                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-t border-slate-200 dark:border-slate-700"
                   >
-                    <p className="font-semibold dark:text-white">
-                      {item.title}
-                    </p>
-
-                    <p className="text-sm text-slate-500 dark:text-slate-300">
-                      {item.time}
-                    </p>
-                  </div>
-                ))
-              )}
-
-              <button
-                onClick={() => {
-                  const updated = notifications.map((n) => ({
-                    ...n,
-                    read: true,
-                  }));
-
-                  localStorage.setItem(
-                    "notifications",
-                    JSON.stringify(updated)
-                  );
-
-                  setNotifications(updated);
-                  setShowNotification(false);
-                }}
-                className="w-full p-3 text-cyan-600 font-semibold hover:bg-slate-100 dark:hover:bg-slate-700"
-              >
-                Mark All as Read
-              </button>
-
+                    Mark All as Read
+                  </button>
+                )}
+              </div>
             </div>
           )}
-
         </div>
 
         {/* Profile */}

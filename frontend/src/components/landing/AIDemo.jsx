@@ -23,7 +23,7 @@ export default function AIDemo() {
     startDemo();
   }, []);
 
-  const startDemo = () => {
+  function startDemo() {
     setCurrentStep(0);
     setCompleted(false);
 

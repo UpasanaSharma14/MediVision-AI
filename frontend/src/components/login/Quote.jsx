@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useState } from "react";
 
 const quotes = [
   "Early Detection Saves Lives ❤️",
@@ -10,9 +10,7 @@ const quotes = [
 ];
 
 export default function Quote() {
-  const quote = useMemo(() => {
-    return quotes[Math.floor(Math.random() * quotes.length)];
-  }, []);
+  const [quote] = useState(() => quotes[Math.floor(Math.random() * quotes.length)]);
 
   return (
     <p className="mt-8 text-center text-cyan-100 text-lg italic max-w-md">

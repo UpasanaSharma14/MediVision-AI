@@ -21,7 +21,7 @@ function StatsGrid() {
     fetchStats();
   }, []);
 
-  const fetchStats = async () => {
+  async function fetchStats() {
     try {
       const data = await getPredictions();
 

@@ -10,7 +10,7 @@ function RecentScans() {
     fetchPredictions();
   }, []);
 
-  const fetchPredictions = async () => {
+  async function fetchPredictions() {
     try {
       const data = await getPredictions();
 

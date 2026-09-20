@@ -7,7 +7,6 @@ import { addNotification } from "../../utils/notifications";
 import UploadHeader from "../../components/upload/UploadHeader";
 import UploadArea from "../../components/upload/UploadArea";
 import ImagePreview from "../../components/upload/ImagePreview";
-import PatientForm from "../../components/upload/PatientForm";
 import AnalyzeButton from "../../components/upload/AnalyzeButton";
 
 function Upload() {
@@ -16,7 +15,7 @@ function Upload() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const handleAnalyze = async () => {
+  async function handleAnalyze() {
     if (!selectedImage) {
       alert("Please select an X-ray image.");
       return;
@@ -30,106 +29,62 @@ function Upload() {
       return;
     }
 
-    // Get the logged-in user's email
     const userEmail = localStorage.getItem("userEmail");
-
     const formData = new FormData();
     formData.append("image", selectedImage.file);
 
     try {
       setLoading(true);
 
-      const response = await api.post(
-        "/predict/",
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-
-      // Get AI prediction
-      const prediction = response.data.prediction;
-
-      // Scan completed notification
-      addNotification(
-        "Scan Completed Successfully",
-        userEmail
-      );
-
-      // Prediction-specific notification
-      if (prediction?.toUpperCase() === "PNEUMONIA") {
-        addNotification(
-          "Pneumonia Detected",
-          userEmail
-        );
-      } else {
-        addNotification(
-          "Normal Result",
-          userEmail
-        );
-      }
-
-      // Prediction saved notification
-      addNotification(
-        "Prediction Saved",
-        userEmail
-      );
-
-      console.log("Notifications Added");
-
-      console.log(
-        `Notifications for ${userEmail}:`,
-        JSON.parse(
-          localStorage.getItem(
-            `notifications_${userEmail}`
-          )
-        )
-      );
-
-      console.log("Prediction:", prediction);
-      console.log("Response:", response.data);
-
-      // Navigate to result page
-      navigate("/result", {
-        state: response.data,
+      const response = await api.post("/predict/", formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
       });
 
-    } catch (error) {
-      console.error(
-        error.response?.data || error
-      );
+      const prediction = response.data.prediction;
 
+      addNotification("Scan Completed Successfully", userEmail);
+      if (prediction?.toUpperCase() === "PNEUMONIA") {
+        addNotification("Pneumonia Detected", userEmail);
+      } else {
+        addNotification("Normal Result", userEmail);
+      }
+      addNotification("Prediction Saved", userEmail);
+
+      navigate("/result", { state: response.data });
+    } catch (error) {
+      console.error(error.response?.data || error);
       alert("Prediction failed.");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
     <DashboardLayout>
       <UploadHeader />
 
-      <div className="space-y-8">
+      <div className="max-w-3xl mx-auto space-y-8 mt-6">
         <UploadArea
           selectedImage={selectedImage}
           setSelectedImage={setSelectedImage}
         />
 
-        <div className="grid gap-8 lg:grid-cols-2">
-          <ImagePreview
-            selectedImage={selectedImage}
-          />
+        {selectedImage && (
+          <div className="flex justify-center transition-all duration-500 ease-in-out">
+            <div className="w-full max-w-lg">
+              <ImagePreview selectedImage={selectedImage} />
+            </div>
+          </div>
+        )}
 
-          <PatientForm />
+        <div className="flex justify-center pt-4">
+          <div className="w-full max-w-lg">
+            <AnalyzeButton onAnalyze={handleAnalyze} loading={loading} />
+          </div>
         </div>
-
-        <AnalyzeButton
-          onAnalyze={handleAnalyze}
-          loading={loading}
-        />
       </div>
     </DashboardLayout>
   );

@@ -15,7 +15,7 @@ function History() {
     fetchHistory();
   }, []);
 
-  const fetchHistory = async () => {
+  async function fetchHistory() {
     try {
       const token = localStorage.getItem("token");
 
@@ -84,8 +84,9 @@ function History() {
 
               <thead className="bg-slate-100 dark:bg-slate-800">
                 <tr className="text-left">
-                  <th className="p-4">X-Ray</th>
-                  <th className="p-4">Image Name</th>
+                  <th className="p-4">Thumbnail</th>
+                  <th className="p-4">Date</th>
+                  <th className="p-4">Patient Name</th>
                   <th className="p-4">Prediction</th>
                   <th className="p-4">Confidence</th>
                   <th className="p-4">Action</th>
@@ -93,31 +94,31 @@ function History() {
               </thead>
 
               <tbody>
-
                 {filtered.map((scan) => (
-
                   <tr
-  key={scan.id}
-  className="border-t border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
->
-
+                    key={scan.id}
+                    className="border-t border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  >
                     <td className="p-4">
-  <img
-    src={`http://127.0.0.1:8000/uploads/${scan.image_name}`}
-    alt={scan.image_name}
-    className="h-16 w-16 rounded-lg object-cover border"
-    onError={(e) => {
-      e.currentTarget.src = "/images/default-xray.png";
-    }}
-  />
-</td>
+                      <img
+                        src={`http://127.0.0.1:8000/uploads/${scan.image_name}`}
+                        alt={scan.image_name}
+                        className="h-16 w-16 rounded-lg object-cover border"
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/default-xray.png";
+                        }}
+                      />
+                    </td>
+
+                    <td className="p-4 text-slate-600 dark:text-slate-300">
+                      {scan.created_at ? new Date(scan.created_at).toLocaleDateString() : new Date().toLocaleDateString()}
+                    </td>
 
                     <td className="p-4 font-medium text-slate-800 dark:text-white">
-                      {scan.image_name}
+                      {scan.patient_name || "Unknown Patient"}
                     </td>
 
                     <td className="p-4">
-
                       <span
                         className={`px-3 py-1 rounded-full text-sm font-semibold ${
                           scan.prediction === "NORMAL"
@@ -127,10 +128,9 @@ function History() {
                       >
                         {scan.prediction}
                       </span>
-
                     </td>
 
-                    <td className="p-4">
+                    <td className="p-4 font-semibold text-slate-700 dark:text-slate-300">
                       {Number(scan.confidence).toFixed(2)}%
                     </td>
 

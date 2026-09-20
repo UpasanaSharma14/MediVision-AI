@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useState } from "react";
 import { HeartPulse } from "lucide-react";
 
 const quotes = [
@@ -35,9 +35,7 @@ const quotes = [
 ];
 
 export default function HealthQuote() {
-  const randomQuote = useMemo(() => {
-    return quotes[Math.floor(Math.random() * quotes.length)];
-  }, []);
+  const [randomQuote] = useState(() => quotes[Math.floor(Math.random() * quotes.length)]);
 
   return (
     <div className="mt-10 rounded-3xl bg-gradient-to-r from-cyan-600 to-blue-700 p-8 text-white shadow-xl">

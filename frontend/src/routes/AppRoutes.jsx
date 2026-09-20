@@ -15,6 +15,9 @@ import History from "../pages/History/History";
 import Profile from "../pages/Profile/Profile";
 import Settings from "../pages/Settings/Settings";
 import Result from "../pages/Result/Result";
+import PatientInfo from "../pages/PatientInfo/PatientInfo";
+import Education from "../pages/Education/Education";
+import FAQ from "../pages/FAQ/FAQ";
 import NotFound from "../pages/NotFound/NotFound";
 
 function AppRoutes() {
@@ -39,6 +42,11 @@ function AppRoutes() {
       <Route path="/profile" element={<Profile />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="/result" element={<Result />} />
+      
+      {/* New Pages */}
+      <Route path="/patient-info" element={<PatientInfo />} />
+      <Route path="/education" element={<Education />} />
+      <Route path="/faq" element={<FAQ />} />
 
       {/* 404 */}
       <Route path="*" element={<NotFound />} />
