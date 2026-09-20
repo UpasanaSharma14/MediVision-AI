@@ -16,6 +16,9 @@ import {
 import { analyzeXray } from "../../services/predictionService";
 import HealthQuote from "./HealthQuote";
 
+import { useNotifications } from "../../context/NotificationsContext";
+
+// inside UploadCard...
 function UploadCard({
   setResult,
   loading,
@@ -27,6 +30,7 @@ function UploadCard({
 }) {
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState("");
+  const { addNotification } = useNotifications();
 
   const inputRef = useRef(null);
 
@@ -111,6 +115,11 @@ function UploadCard({
       const response = await analyzeXray(selectedFile);
 
       setResult(response);
+      addNotification(
+        "Scan Complete",
+        `AI Diagnosis: ${response.prediction}. Confidence: ${Number(response.confidence).toFixed(1)}%.`,
+        "info"
+      );
     } catch (error) {
       console.error(error);
       setError(

@@ -6,14 +6,17 @@ import "./index.css";
 import App from "./App";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ActiveScanProvider } from "./context/ActiveScanContext";
+import { NotificationsProvider } from "./context/NotificationsContext";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
-        <ActiveScanProvider>
-          <App />
-        </ActiveScanProvider>
+        <NotificationsProvider>
+          <ActiveScanProvider>
+            <App />
+          </ActiveScanProvider>
+        </NotificationsProvider>
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>

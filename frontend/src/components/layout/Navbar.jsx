@@ -8,9 +8,10 @@ import {
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import api from "../../services/apiService";
-import { getNotifications } from "../../utils/notifications";
+import { useNotifications } from "../../context/NotificationsContext";
+import { useOnClickOutside } from "../../hooks/useOnClickOutside";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -19,6 +20,12 @@ function Navbar() {
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const [showNotification, setShowNotification] = useState(false);
+
+  const notificationRef = useRef();
+  const profileRef = useRef();
+
+  useOnClickOutside(notificationRef, () => setShowNotification(false));
+  useOnClickOutside(profileRef, () => setShowMenu(false));
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -66,7 +73,7 @@ setEmail(response.data.email);
     page.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const [notifications, setNotifications] = useState(getNotifications());
+  const { notifications, markAllAsRead } = useNotifications();
 
   return (
     <header className="h-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-8">
@@ -139,7 +146,7 @@ setEmail(response.data.email);
         </div>
 
         {/* Notifications */}
-        <div className="relative">
+        <div className="relative" ref={notificationRef}>
           <button
             onClick={() => setShowNotification(!showNotification)}
             className="relative rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition"
@@ -175,12 +182,15 @@ setEmail(response.data.email);
                     notifications.map((item) => (
                       <div
                         key={item.id}
-                        className={`p-4 border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${!item.read ? 'bg-cyan-50/50 dark:bg-cyan-900/10' : ''}`}
+                        className={`p-4 border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${!item.read ? (item.type === 'success' ? 'bg-emerald-50/50 dark:bg-emerald-900/10' : 'bg-cyan-50/50 dark:bg-cyan-900/10') : ''}`}
                       >
                         <p className={`font-semibold text-sm ${!item.read ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
                           {item.title}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                          {item.message}
+                        </p>
+                        <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 font-medium">
                           {item.time}
                         </p>
                       </div>
@@ -191,9 +201,7 @@ setEmail(response.data.email);
                 {notifications.length > 0 && (
                   <button
                     onClick={() => {
-                      const updated = notifications.map((n) => ({ ...n, read: true }));
-                      localStorage.setItem("notifications", JSON.stringify(updated));
-                      setNotifications(updated);
+                      markAllAsRead();
                       setTimeout(() => setShowNotification(false), 300);
                     }}
                     className="w-full p-3 bg-slate-50 dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-t border-slate-200 dark:border-slate-700"
@@ -207,7 +215,7 @@ setEmail(response.data.email);
         </div>
 
         {/* Profile */}
-        <div className="relative">
+        <div className="relative" ref={profileRef}>
 
           <img
             src={profileImage}

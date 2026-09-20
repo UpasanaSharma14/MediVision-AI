@@ -122,50 +122,52 @@ function Register() {
             Register to access MediVision AI
           </p>
 
-          <input
-            type="text"
-            placeholder="Full Name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 p-4 mb-4 focus:ring-2 focus:ring-cyan-500 outline-none"
-          />
+          <form onSubmit={(e) => { e.preventDefault(); handleRegister(); }}>
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 p-4 mb-4 focus:ring-2 focus:ring-cyan-500 outline-none"
+            />
 
-          <input
-            type="email"
-            placeholder="Email Address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 p-4 mb-4 focus:ring-2 focus:ring-cyan-500 outline-none"
-          />
+            <input
+              type="email"
+              placeholder="Email Address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 p-4 mb-4 focus:ring-2 focus:ring-cyan-500 outline-none"
+            />
 
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 p-4 mb-4 focus:ring-2 focus:ring-cyan-500 outline-none"
-          />
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 p-4 mb-4 focus:ring-2 focus:ring-cyan-500 outline-none"
+            />
 
-          <input
-            type="password"
-            placeholder="Confirm Password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 p-4 mb-6 focus:ring-2 focus:ring-cyan-500 outline-none"
-          />
+            <input
+              type="password"
+              placeholder="Confirm Password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 p-4 mb-6 focus:ring-2 focus:ring-cyan-500 outline-none"
+            />
 
-          <motion.button
-            whileHover={{
-              scale: 1.03,
-            }}
-            whileTap={{
-              scale: 0.96,
-            }}
-            onClick={handleRegister}
-            className="w-full rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white py-4 font-semibold shadow-lg transition"
-          >
-            Register
-          </motion.button>
+            <motion.button
+              type="submit"
+              whileHover={{
+                scale: 1.03,
+              }}
+              whileTap={{
+                scale: 0.96,
+              }}
+              className="w-full rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white py-4 font-semibold shadow-lg transition"
+            >
+              Register
+            </motion.button>
+          </form>
 
           <p className="mt-8 text-center text-slate-500">
             Already have an account?{" "}

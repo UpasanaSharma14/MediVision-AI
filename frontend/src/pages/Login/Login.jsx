@@ -117,62 +117,64 @@ function Login() {
             Sign in to continue using MediVision AI
           </p>
 
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              delay: 0.5,
-            }}
-          >
-            <input
-              type="email"
-              placeholder="Email Address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 p-4 mb-4 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            />
-          </motion.div>
+          <form onSubmit={(e) => { e.preventDefault(); handleLogin(); }}>
+            <motion.div
+              initial={{
+                opacity: 0,
+                y: 20,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                delay: 0.5,
+              }}
+            >
+              <input
+                type="email"
+                placeholder="Email Address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 p-4 mb-4 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+            </motion.div>
 
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              delay: 0.7,
-            }}
-          >
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 p-4 mb-6 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            />
-          </motion.div>
+            <motion.div
+              initial={{
+                opacity: 0,
+                y: 20,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                delay: 0.7,
+              }}
+            >
+              <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 p-4 mb-6 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+            </motion.div>
 
-          <motion.button
-            whileHover={{
-              scale: 1.03,
-            }}
-            whileTap={{
-              scale: 0.97,
-            }}
-            onClick={handleLogin}
-            className="w-full rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-4 shadow-lg transition"
-          >
-            Login
-          </motion.button>
+            <motion.button
+              type="submit"
+              whileHover={{
+                scale: 1.03,
+              }}
+              whileTap={{
+                scale: 0.97,
+              }}
+              className="w-full rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-4 shadow-lg transition"
+            >
+              Login
+            </motion.button>
+          </form>
 
         </motion.div>
 

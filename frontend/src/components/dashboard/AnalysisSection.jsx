@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import jsPDF from "jspdf";
 import { confirmAnalysis } from "../../services/predictionService";
 import { useActiveScan } from "../../context/ActiveScanContext";
+import { useNotifications } from "../../context/NotificationsContext";
 
 function AnalysisSection() {
   const [loading, setLoading] = useState(false);
@@ -23,6 +24,8 @@ function AnalysisSection() {
     resetScan
   } = useActiveScan();
 
+  const { addNotification } = useNotifications();
+
   const handleConfirm = async () => {
     if (!patientName || !patientAge) {
       alert("Please enter patient name and age.");
@@ -39,6 +42,11 @@ function AnalysisSection() {
         patient_age: patientAge
       });
       setIsConfirmed(true);
+      addNotification(
+        "Report Confirmed",
+        `Patient ${patientName}'s scan saved to history.`,
+        "success"
+      );
     } catch (error) {
       alert("Failed to confirm and save the report.");
     } finally {
