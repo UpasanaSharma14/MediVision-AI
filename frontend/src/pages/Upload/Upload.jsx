@@ -30,6 +30,9 @@ function Upload() {
       return;
     }
 
+    // Get the logged-in user's email
+    const userEmail = localStorage.getItem("userEmail");
+
     const formData = new FormData();
     formData.append("image", selectedImage.file);
 
@@ -46,19 +49,59 @@ function Upload() {
           },
         }
       );
-      addNotification("Scan Completed Successfully");
-addNotification("Prediction Saved");
-console.log("Notification Added");
-console.log(localStorage.getItem("notifications"));
 
-      console.log(response.data);
+      // Get AI prediction
+      const prediction = response.data.prediction;
 
+      // Scan completed notification
+      addNotification(
+        "Scan Completed Successfully",
+        userEmail
+      );
+
+      // Prediction-specific notification
+      if (prediction?.toUpperCase() === "PNEUMONIA") {
+        addNotification(
+          "Pneumonia Detected",
+          userEmail
+        );
+      } else {
+        addNotification(
+          "Normal Result",
+          userEmail
+        );
+      }
+
+      // Prediction saved notification
+      addNotification(
+        "Prediction Saved",
+        userEmail
+      );
+
+      console.log("Notifications Added");
+
+      console.log(
+        `Notifications for ${userEmail}:`,
+        JSON.parse(
+          localStorage.getItem(
+            `notifications_${userEmail}`
+          )
+        )
+      );
+
+      console.log("Prediction:", prediction);
+      console.log("Response:", response.data);
+
+      // Navigate to result page
       navigate("/result", {
         state: response.data,
       });
 
     } catch (error) {
-      console.error(error.response?.data || error);
+      console.error(
+        error.response?.data || error
+      );
+
       alert("Prediction failed.");
     } finally {
       setLoading(false);
@@ -76,7 +119,9 @@ console.log(localStorage.getItem("notifications"));
         />
 
         <div className="grid gap-8 lg:grid-cols-2">
-          <ImagePreview selectedImage={selectedImage} />
+          <ImagePreview
+            selectedImage={selectedImage}
+          />
 
           <PatientForm />
         </div>

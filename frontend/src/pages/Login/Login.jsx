@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { loginUser } from "../../services/authService";
 import { motion } from "framer-motion";
 
-
 import Particles from "../../components/login/Particles";
 import Quote from "../../components/login/Quote";
 
@@ -17,7 +16,11 @@ function Login() {
     try {
       const data = await loginUser(email, password);
 
+      // Save authentication token
       localStorage.setItem("token", data.access_token);
+
+      // Save logged-in user's email
+      localStorage.setItem("userEmail", email);
 
       navigate("/dashboard");
     } catch (error) {
@@ -33,8 +36,6 @@ function Login() {
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 items-center justify-center">
 
         <Particles />
-
-        
 
         <div className="relative z-10 flex flex-col items-center text-center px-10">
 
@@ -75,7 +76,6 @@ function Login() {
           <Quote />
 
         </div>
-
       </div>
 
       {/* RIGHT SIDE */}
@@ -130,7 +130,6 @@ function Login() {
               delay: 0.5,
             }}
           >
-
             <input
               type="email"
               placeholder="Email Address"
@@ -138,7 +137,6 @@ function Login() {
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-slate-300 p-4 mb-4 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             />
-
           </motion.div>
 
           <motion.div
@@ -154,7 +152,6 @@ function Login() {
               delay: 0.7,
             }}
           >
-
             <input
               type="password"
               placeholder="Password"
@@ -162,7 +159,6 @@ function Login() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-xl border border-slate-300 p-4 mb-6 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             />
-
           </motion.div>
 
           <motion.button
@@ -181,7 +177,6 @@ function Login() {
         </motion.div>
 
       </div>
-
     </div>
   );
 }
