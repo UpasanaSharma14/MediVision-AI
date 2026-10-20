@@ -24,3 +24,6 @@ build/
 Thumbs.db
 # Independent Python coursework
 python 2/
+
+# Independent Java practical coursework
+java_practical/
